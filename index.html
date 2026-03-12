@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How are you? 대답하기!</title>
+    <!-- 귀여운 폰트를 위한 구글 폰트 불러오기 -->
+    <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Jua', sans-serif;
+            background-color: #f0f8ff;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        h1 {
+            text-align: center;
+            color: #4a90e2;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        p.subtitle {
+            text-align: center;
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        /* 네비게이션 버튼 스타일 */
+        .top-nav {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .nav-btn {
+            font-family: 'Jua', sans-serif;
+            font-size: 1.3rem;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .btn-back { background-color: #ffeaa7; color: #d35400; }
+        .btn-back:hover { background-color: #f1c40f; transform: scale(1.05); }
+        .btn-home { background-color: #74b9ff; color: white; }
+        .btn-home:hover { background-color: #0984e3; transform: scale(1.05); }
+
+        /* 화면 페이드인 애니메이션 */
+        .view-section {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        .view-section.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 1번 화면: 메인 홈 그리드 버튼 */
+        .home-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .home-card {
+            padding: 40px 20px;
+            border-radius: 20px;
+            text-align: center;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 6px 10px rgba(0,0,0,0.1);
+            border: 4px solid transparent;
+        }
+        .home-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 15px rgba(0,0,0,0.15);
+        }
+        .home-happy { background-color: #fff9e6; color: #f39c12; border-color: #f39c12; }
+        .home-joy { background-color: #ffeff4; color: #e84393; border-color: #e84393; }
+        .home-soso { background-color: #eafaf1; color: #27ae60; border-color: #27ae60; }
+        .home-sad { background-color: #ebf5fb; color: #2980b9; border-color: #2980b9; }
+
+        /* 2번 화면: 표현 8가지 */
+        .emotion-section { display: none; }
+        .emotion-section.active { display: block; }
+        .emotion-title {
+            font-size: 2rem;
+            text-align: center;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 3px dashed #ccc;
+        }
+        .happy-title { color: #f39c12; border-color: #f39c12; }
+        .joy-title { color: #e84393; border-color: #e84393; }
+        .soso-title { color: #27ae60; border-color: #27ae60; }
+        .sad-title { color: #2980b9; border-color: #2980b9; }
+
+        .card-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: 0.3s;
+            border: 2px solid transparent;
+            cursor: pointer;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 12px rgba(0,0,0,0.15);
+        }
+        .happy-card:hover { border-color: #f1c40f; }
+        .joy-card:hover { border-color: #fd79a8; }
+        .soso-card:hover { border-color: #55efc4; }
+        .sad-card:hover { border-color: #74b9ff; }
+
+        .english { font-size: 1.8rem; color: #2d3436; margin-bottom: 5px; font-family: 'Arial', sans-serif; font-weight: bold; }
+        .pronunciation { font-size: 1.1rem; color: #e17055; margin-bottom: 5px; }
+        .meaning { font-size: 1.2rem; color: #636e72; }
+        
+        /* 스피커 아이콘 CSS */
+        .speaker-icon { font-size: 0.8em; opacity: 0.7; }
+        
+        /* 3번 화면: 상세 이유 카드 (클릭해서 듣기 기능 추가됨) */
+        .reason-card {
+            background: #fffde7;
+            border: 3px dashed #f39c12;
+            cursor: pointer;
+        }
+        .reason-card:hover {
+            transform: translateY(-5px); 
+            box-shadow: 0 8px 12px rgba(0,0,0,0.15);
+            border-color: #e67e22;
+        }
+        .reason-card .english { font-size: 1.5rem; color: #d35400; margin-bottom: 10px; }
+        .reason-card .pronunciation { color: #e67e22; font-size: 1.1rem; margin-bottom: 5px; }
+        .reason-card .meaning { color: #8e44ad; font-weight: bold; font-size: 1.3rem; }
+        
+        /* 3단계 메인 표현 컨테이너 */
+        .detail-main-text {
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 15px;
+            transition: 0.3s;
+            display: inline-block;
+        }
+        .detail-main-text:hover {
+            background-color: #e8f4f8;
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== [1단계] 메인 화면 (감정 선택) ==================== -->
+    <div id="view-home" class="view-section active">
+        <h1>🙋‍♂️ "How are you?" 대답하기! 🙋‍♀️</h1>
+        <p class="subtitle">지금 기분이 어떤가요? 기분에 맞는 카드를 선택해 보세요!</p>
+        
+        <div class="home-grid">
+            <div class="home-card home-happy" onclick="goToEmotion('happy')">
+                😊<br>행복해요<br><span style="font-size: 1.2rem; color:#888;">Happy / Good</span>
+            </div>
+            <div class="home-card home-joy" onclick="goToEmotion('joy')">
+                🤩<br>최고예요<br><span style="font-size: 1.2rem; color:#888;">Joy / Great</span>
+            </div>
+            <div class="home-card home-soso" onclick="goToEmotion('soso')">
+                😐<br>그저 그래요<br><span style="font-size: 1.2rem; color:#888;">Soso / Okay</span>
+            </div>
+            <div class="home-card home-sad" onclick="goToEmotion('sad')">
+                😢<br>슬퍼요 / 아파요<br><span style="font-size: 1.2rem; color:#888;">Sad / Bad</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== [2단계] 표현 리스트 화면 ==================== -->
+    <div id="view-emotion" class="view-section">
+        <div class="top-nav">
+            <button class="nav-btn btn-back" onclick="goHome()">⬅️ 이전 화면</button>
+            <button class="nav-btn btn-home" onclick="goHome()">🏠 홈 화면</button>
+        </div>
+        <p class="subtitle">마음에 드는 표현을 눌러보세요! 원어민 발음으로 읽어줍니다. 🔊</p>
+
+        <!-- 행복 (Happy) -->
+        <div id="happy" class="emotion-section">
+            <div class="emotion-title happy-title">😊 행복해요 (Happy)</div>
+            <div class="card-container">
+                <div class="card happy-card"><div class="english">I'm happy. <span class="speaker-icon">🔊</span></div><div class="pronunciation">[아임 해피]</div><div class="meaning">행복해요.</div></div>
+                <div class="card happy-card"><div class="english">I'm good. <span class="speaker-icon">🔊</span></div><div class="pronunciation">[아임 굿]</div><div class="meaning">좋아요.</div></div>
+                <div class="card happy-card"><div class="english">I feel great. <span class="speaker-icon">🔊</span></div><div class="pronunciation">[아이 필 그레이트]</div><div class="meaning">기분이 아주 좋아요.</div></div>
+                <div class="card happy-card"><div class="english">I'm doing well. <span class="speaker-icon">🔊</span></div><div class="pronunciation">[아임 두잉 웰]</div><div class="meaning">잘 지내고 있어요.</div></div>
+                <div class="card happy-card"><div class="english">Very well. <span class="speaker-icon">🔊</span></div><div class="pronunciation">[베리 웰]</div><div class="meaning">아주 잘 지내요.</div></div>
+                <div class="card happy-card"><div class="english">I'm feeling good. <span class="speaker-icon">🔊</span></div><div class="pronunciation">[아임 필링 굿]</div><div class="meaning">기분이 좋아요.</div></div>
+                <div class="card happy-card"><div class="english">Pretty good. <span class="speaker-icon">🔊</span></div><div class="pronunciation">[프리티 굿]</div><div class="meaning">꽤 좋아요.</div></div>
+                <div class="card happy-card"><div class="english">I'm fine. <span class="speaker-icon">🔊</span></div><div class="pronunciation">[아임 파인]</div><div class="meaning">잘 지내요.</div></div>
+            </div>
+        </div>
+
+        <!-- 기쁨/최고 (Joy) -->
+        <div id="joy" class="emotion-section">
+            <div class="emotion-title joy-title">🤩 최고예요 (Joy/Great)</div>
+            <div class="card-container">
+                <div class="card joy-card"><div class="english">Perfect! <span class="speaker-icon">🔊</span></div><div class="pronunciation">[퍼펙트]</div><div class="meaning">완벽해요!</div></div>
+                <div class="card joy-card"><div class="english">Fantastic! <span class="speaker-icon">🔊</span></div><div class="pronunciation">[판타스틱]</div><div class="meaning">환상적이에요!</div></div>
+                <div class="card joy-card"><div class="english">Wonderful! <span class="speaker-icon">🔊</span></div><div class="pronunciation">[원더풀]</div><div class="meaning">아주 멋져요!</div></div>
+                <div class="card joy-card"><div class="english">Awesome! <span class="speaker-icon">🔊</span></div><div class="pronunciation">[어썸]</div><div class="meaning">최고예요!</div></div>
+                <div class="card joy-card"><div class="english">Super! <span class="speaker-icon">🔊</span></div><div class="pronunciation">[수퍼]</div><div class="meaning">엄청 좋아요!</div></div>
+                <div class="card joy-card"><div class="english">Excellent! <span class="speaker-icon">🔊</span></div><div class="pronunciation">[엑설런트]</div><div class="meaning">아주 훌륭해요!</div></div>
+                <div class="card joy-card"><div class="english">I'm amazing! <span class="speaker-icon">🔊</span></div><div class="pronunciation">[아임 어메이징]</div><div class="meaning">정말 최고예요!</div></div>
+                <div class="card joy-card"><div class="english">Couldn't be better! <span class="speaker-icon">🔊</span></div><div class="pronunciation">[쿠든 비 베터]</div><div class="meaning">이보다 더 좋을 순 없어요!</div></div>
+            </div>
+        </div>
+
+        <!-- 그냥/보통 (Soso) -->
+        <div id="soso" class="emotion-section">
+            <div class="emotion-title soso-title">😐 그저 그래요 (Soso/Okay)</div>
+            <div class="card-container">
+                <div class="card soso-card"><div class="english">So so. <span class="speaker-icon">🔊</span></div><div class="pronunciation">[쏘 쏘]</div><div class="meaning">그저 그래요.</div></div>
+                <div class="card soso-card"><div class="english">Not bad. <span class="speaker-icon">🔊</span></div><div class="pronunciation">[낫 배드]</div><div class="meaning">나쁘지 않아요.</div></div>
+                <div class="card soso-card"><div class="english">I'm okay. <span class="speaker-icon">🔊</span></div><div class="pronunciation">[아임 오케이]</div><div class="meaning">괜찮아요.</div></div>
+                <div class="card soso-card"><div class="english">Not too bad. <span class="speaker-icon">🔊</span></div><div class="pronunciation">[낫 투 배드]</div><div class="meaning">그다지 나쁘지 않아요.</div></div>
+                <div class="card soso-card"><div class="english">As usual. <span class="speaker-icon">🔊</span></div><div class="pronunciation">[애즈 유주얼]</div><div class="meaning">평소와 같아요.</div></div>
+                <div class="card soso-card"><div class="english">Same as always. <span class="speaker-icon">🔊</span></div><div class="pronunciation">[쎄임 애즈 올웨이즈]</div><div class="meaning">늘 똑같죠 뭐.</div></div>
+                <div class="card soso-card"><div class="english">I'm alright. <span class="speaker-icon">🔊</span></div><div class="pronunciation">[아임 올롸이트]</div><div class="meaning">괜찮아요.</div></div>
+                <div class="card soso-card"><div class="english">Nothing special. <span class="speaker-icon">🔊</span></div><div class="pronunciation">[나띵 스페셜]</div><div class="meaning">특별한 일 없어요.</div></div>
+            </div>
+        </div>
+
+        <!-- 슬픔/나쁨 (Sad) -->
+        <div id="sad" class="emotion-section">
+            <div class="emotion-title sad-title">😢 슬퍼요/아파요 (Sad/Bad)</div>
+            <div class="card-container">
+                <div class="card sad-card"><div class="english">I'm sad. <span class="speaker-icon">🔊</span></div><div class="pronunciation">[아임 새드]</div><div class="meaning">슬퍼요.</div></div>
+                <div class="card sad-card"><div class="english">I'm not good. <span class="speaker-icon">🔊</span></div><div class="pronunciation">[아임 낫 굿]</div><div class="meaning">좋지 않아요.</div></div>
+                <div class="card sad-card"><div class="english">Not so good. <span class="speaker-icon">🔊</span></div><div class="pronunciation">[낫 쏘 굿]</div><div class="meaning">그다지 좋지 않아요.</div></div>
+                <div class="card sad-card"><div class="english">I feel bad. <span class="speaker-icon">🔊</span></div><div class="pronunciation">[아이 필 배드]</div><div class="meaning">기분이 나빠요.</div></div>
+                <div class="card sad-card"><div class="english">I'm tired. <span class="speaker-icon">🔊</span></div><div class="pronunciation">[아임 타이얼드]</div><div class="meaning">피곤해요.</div></div>
+                <div class="card sad-card"><div class="english">Terrible. <span class="speaker-icon">🔊</span></div><div class="pronunciation">[테러블]</div><div class="meaning">끔찍해요.</div></div>
+                <div class="card sad-card"><div class="english">I'm sick. <span class="speaker-icon">🔊</span></div><div class="pronunciation">[아임 식]</div><div class="meaning">아파요.</div></div>
+                <div class="card sad-card"><div class="english">I'm feeling down. <span class="speaker-icon">🔊</span></div><div class="pronunciation">[아임 필링 다운]</div><div class="meaning">기분이 우울해요.</div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== [3단계] 상세 이유 화면 ==================== -->
+    <div id="view-detail" class="view-section">
+        <div class="top-nav">
+            <button class="nav-btn btn-back" onclick="goBackToEmotion()">⬅️ 이전 화면</button>
+            <button class="nav-btn btn-home" onclick="goHome()">🏠 홈 화면</button>
+        </div>
+        
+        <div style="text-align: center; margin-bottom: 30px;">
+            <!-- 클릭하면 메인 표현을 다시 읽어줌 -->
+            <div class="detail-main-text" onclick="speakEnglish(document.getElementById('detail-expression').innerText)">
+                <div class="english" style="font-size: 3rem; color: #2d3436;">
+                    <span id="detail-expression"></span> <span class="speaker-icon">🔊</span>
+                </div>
+                <div id="detail-pronunciation" class="pronunciation" style="font-size: 1.5rem; color: #e17055; margin-top: 5px;"></div>
+                <div id="detail-meaning" class="meaning" style="font-size: 1.8rem; color: #0984e3; font-weight: bold; margin-top: 10px;"></div>
+            </div>
+        </div>
+        <p class="subtitle" style="font-size: 1.5rem; color: #d63031; border-top: 2px dashed #ccc; padding-top: 20px;">왜 이런 기분일까요? 카드를 눌러 이유를 들어보세요! 👇</p>
+        
+        <div id="reasons-container" class="card-container">
+            <!-- 이유 카드가 자바스크립트를 통해 여기에 생성됩니다 -->
+        </div>
+    </div>
+
+    <!-- 스크립트 로직 -->
+    <script>
+        let currentEmotion = ''; // 현재 선택된 감정 상태를 기억하는 변수
+
+        // 브라우저 내장 TTS 기능을 이용해 영어를 읽어주는 함수
+        function speakEnglish(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // 이전에 읽고 있던 음성이 있다면 취소
+                
+                // '🔊' 아이콘 텍스트가 같이 넘어오면 제거
+                const cleanText = text.replace('🔊', '').trim();
+                
+                const utterance = new SpeechSynthesisUtterance(cleanText);
+                utterance.lang = 'en-US'; // 영어(미국) 발음
+                utterance.rate = 0.85; // 아이들이 듣기 좋게 살짝 느리게 설정
+                utterance.pitch = 1.1; // 살짝 밝은 목소리 톤
+                
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert("현재 브라우저에서는 음성 듣기 기능을 지원하지 않아요. 😢 (크롬 브라우저를 추천합니다)");
+            }
+        }
+
+        // 32개 표현에 대한 각각 3가지 이유 데이터
+        const reasonsData = {
+            "I'm happy.": [
+                { en: "Because tomorrow is Saturday!", pron: "[비코즈 투마로우 이즈 새터데이!]", kr: "내일이 토요일이라서요!" },
+                { en: "Because I am playing with my friends.", pron: "[비코즈 아이 엠 플레잉 위드 마이 프렌즈.]", kr: "친구들과 놀고 있어서요." },
+                { en: "Because I ate delicious pizza.", pron: "[비코즈 아이 에이트 딜리셔스 피자.]", kr: "맛있는 피자를 먹어서요." }
+            ],
+            "I'm good.": [
+                { en: "Because the weather is very nice.", pron: "[비코즈 더 웨더 이즈 베리 나이스.]", kr: "날씨가 아주 좋아서요." },
+                { en: "Because I slept very well.", pron: "[비코즈 아이 슬렙트 베리 웰.]", kr: "잠을 아주 푹 자서요." },
+                { en: "Because I finished my homework.", pron: "[비코즈 아이 피니쉬드 마이 홈워크.]", kr: "숙제를 다 끝내서요." }
+            ],
+            "I feel great.": [
+                { en: "Because I won the game!", pron: "[비코즈 아이 원 더 게임!]", kr: "게임에서 이겨서요!" },
+                { en: "Because I got a nice present.", pron: "[비코즈 아이 갓 어 나이스 프레즌트.]", kr: "멋진 선물을 받아서요." },
+                { en: "Because I am going on a trip.", pron: "[비코즈 아이 엠 고잉 온 어 트립.]", kr: "여행을 가서요." }
+            ],
+            "I'm doing well.": [
+                { en: "Because I'm going to the park.", pron: "[비코즈 아임 고잉 투 더 파크.]", kr: "공원에 가는 길이라서요." },
+                { en: "Because I'm eating sweet ice cream.", pron: "[비코즈 아임 이팅 스윗 아이스크림.]", kr: "달콤한 아이스크림을 먹고 있어서요." },
+                { en: "Because I'm watching a fun movie.", pron: "[비코즈 아임 와칭 어 펀 무비.]", kr: "재미있는 영화를 보고 있어서요." }
+            ],
+            "Very well.": [
+                { en: "Because I passed the test.", pron: "[비코즈 아이 패스드 더 테스트.]", kr: "시험에 통과해서요." },
+                { en: "Because I read a fun book.", pron: "[비코즈 아이 레드 어 펀 북.]", kr: "재미있는 책을 읽어서요." },
+                { en: "Because I'm riding my bike.", pron: "[비코즈 아임 라이딩 마이 바이크.]", kr: "자전거를 타고 있어서요." }
+            ],
+            "I'm feeling good.": [
+                { en: "Because I bought new shoes.", pron: "[비코즈 아이 보트 뉴 슈즈.]", kr: "새 신발을 사서요." },
+                { en: "Because I'm listening to my favorite song.", pron: "[비코즈 아임 리스닝 투 마이 페이버릿 송.]", kr: "가장 좋아하는 노래를 듣고 있어서요." },
+                { en: "Because today is a sunny day.", pron: "[비코즈 투데이 이즈 어 써니 데이.]", kr: "오늘은 화창한 날이라서요." }
+            ],
+            "Pretty good.": [
+                { en: "Because I have no homework today.", pron: "[비코즈 아이 해브 노 홈워크 투데이.]", kr: "오늘은 숙제가 없어서요." },
+                { en: "Because my mom praised me.", pron: "[비코즈 마이 맘 프레이즈드 미.]", kr: "엄마가 저를 칭찬해주셨어요." },
+                { en: "Because the weekend is coming.", pron: "[비코즈 더 위크엔드 이즈 커밍.]", kr: "주말이 다가오고 있어서요." }
+            ],
+            "I'm fine.": [
+                { en: "Because I ate a yummy snack.", pron: "[비코즈 아이 에이트 어 야미 스낵.]", kr: "맛있는 간식을 먹어서요." },
+                { en: "Because I am taking a rest.", pron: "[비코즈 아이 엠 테이킹 어 레스트.]", kr: "휴식을 취하고 있어서요." },
+                { en: "Because I am watching TV.", pron: "[비코즈 아이 엠 와칭 티비.]", kr: "TV를 보고 있어서요." }
+            ],
+            "Perfect!": [
+                { en: "Because I got 100 on my test!", pron: "[비코즈 아이 갓 원헌드레드 온 마이 테스트!]", kr: "시험에서 100점을 받아서요!" },
+                { en: "Because the weather is perfect!", pron: "[비코즈 더 웨더 이즈 퍼펙트!]", kr: "날씨가 완벽해서요!" },
+                { en: "Because I'm eating my favorite food!", pron: "[비코즈 아임 이팅 마이 페이버릿 푸드!]", kr: "제가 가장 좋아하는 음식을 먹고 있어서요!" }
+            ],
+            "Fantastic!": [
+                { en: "Because I am going to the amusement park!", pron: "[비코즈 아이 엠 고잉 투 더 어뮤즈먼트 파크!]", kr: "놀이공원에 가고 있어서요!" },
+                { en: "Because I won first place!", pron: "[비코즈 아이 원 퍼스트 플레이스!]", kr: "제가 1등을 해서요!" },
+                { en: "Because today is a holiday!", pron: "[비코즈 투데이 이즈 어 홀리데이!]", kr: "오늘은 휴일이라서요!" }
+            ],
+            "Wonderful!": [
+                { en: "Because I'm on a family trip!", pron: "[비코즈 아임 온 어 패밀리 트립!]", kr: "가족 여행 중이라서요!" },
+                { en: "Because I found a great book!", pron: "[비코즈 아이 파운드 어 그레이트 북!]", kr: "아주 좋은 책을 찾아서요!" },
+                { en: "Because I'm playing sports!", pron: "[비코즈 아임 플레잉 스포츠!]", kr: "스포츠를 하고 있어서요!" }
+            ],
+            "Awesome!": [
+                { en: "Because I got a new game!", pron: "[비코즈 아이 갓 어 뉴 게임!]", kr: "새로운 게임을 얻어서요!" },
+                { en: "Because it is my birthday party!", pron: "[비코즈 잇 이즈 마이 벌스데이 파티!]", kr: "제 생일 파티라서요!" },
+                { en: "Because I got a cute puppy!", pron: "[비코즈 아이 갓 어 큐트 퍼피!]", kr: "귀여운 강아지가 생겨서요!" }
+            ],
+            "Super!": [
+                { en: "Because I am feeling very strong!", pron: "[비코즈 아이 엠 필링 베리 스트롱!]", kr: "아주 튼튼해진 기분이라서요!" },
+                { en: "Because I had a delicious dinner!", pron: "[비코즈 아이 해드 어 딜리셔스 디너!]", kr: "맛있는 저녁을 먹어서요!" },
+                { en: "Because I'm meeting my best friend!", pron: "[비코즈 아임 미팅 마이 베스트 프렌드!]", kr: "가장 친한 친구를 만나서요!" }
+            ],
+            "Excellent!": [
+                { en: "Because I did a great job!", pron: "[비코즈 아이 디드 어 그레이트 잡!]", kr: "제가 아주 일을 잘 해내서요!" },
+                { en: "Because my teacher said good job!", pron: "[비코즈 마이 티처 세드 굿 잡!]", kr: "선생님이 잘했다고 하셔서요!" },
+                { en: "Because I got full marks!", pron: "[비코즈 아이 갓 풀 마크스!]", kr: "만점을 받아서요!" }
+            ],
+            "I'm amazing!": [
+                { en: "Because I solved a hard puzzle!", pron: "[비코즈 아이 솔브드 어 하드 퍼즐!]", kr: "어려운 퍼즐을 풀어서요!" },
+                { en: "Because I won a running race!", pron: "[비코즈 아이 원 어 러닝 레이스!]", kr: "달리기 경주에서 이겨서요!" },
+                { en: "Because I feel very cool today!", pron: "[비코즈 아이 필 베리 쿨 투데이!]", kr: "오늘 제가 아주 멋지게 느껴져서요!" }
+            ],
+            "Couldn't be better!": [
+                { en: "Because this is the best day ever!", pron: "[비코즈 디스 이즈 더 베스트 데이 에버!]", kr: "오늘이 최고의 날이라서요!" },
+                { en: "Because my dream came true!", pron: "[비코즈 마이 드림 케임 트루!]", kr: "제 꿈이 이루어져서요!" },
+                { en: "Because everything is great!", pron: "[비코즈 에브리띵 이즈 그레이트!]", kr: "모든 것이 완벽해서요!" }
+            ],
+            "So so.": [
+                { en: "Because it is just a normal day.", pron: "[비코즈 잇 이즈 저스트 어 노멀 데이.]", kr: "그냥 평범한 하루라서요." },
+                { en: "Because nothing much happened.", pron: "[비코즈 나띵 머치 해펀드.]", kr: "별일이 없어서요." },
+                { en: "Because it is a regular school day.", pron: "[비코즈 잇 이즈 어 레귤러 스쿨 데이.]", kr: "평소와 같은 학교 가는 날이라서요." }
+            ],
+            "Not bad.": [
+                { en: "Because I just finished my test.", pron: "[비코즈 아이 저스트 피니쉬드 마이 테스트.]", kr: "방금 시험을 끝내서요." },
+                { en: "Because I ate an okay lunch.", pron: "[비코즈 아이 에이트 언 오케이 런치.]", kr: "점심을 그럭저럭 먹어서요." },
+                { en: "Because I am just resting now.", pron: "[비코즈 아이 엠 저스트 레스팅 나우.]", kr: "지금 그냥 쉬고 있어서요." }
+            ],
+            "I'm okay.": [
+                { en: "Because I'm a bit tired but okay.", pron: "[비코즈 아임 어 빗 타이얼드 벗 오케이.]", kr: "조금 피곤하지만 괜찮아요." },
+                { en: "Because I am watching a video.", pron: "[비코즈 아이 엠 와칭 어 비디오.]", kr: "동영상을 보고 있어서요." },
+                { en: "Because I'm doing my chores.", pron: "[비코즈 아임 두잉 마이 초어스.]", kr: "집안일을 하고 있어서요." }
+            ],
+            "Not too bad.": [
+                { en: "Because the weather is okay.", pron: "[비코즈 더 웨더 이즈 오케이.]", kr: "날씨가 적당해서요." },
+                { en: "Because the class was normal.", pron: "[비코즈 더 클래스 워즈 노멀.]", kr: "수업이 평범해서요." },
+                { en: "Because I am going home soon.", pron: "[비코즈 아이 엠 고잉 홈 순.]", kr: "곧 집에 갈 거라서요." }
+            ],
+            "As usual.": [
+                { en: "Because it is the same routine.", pron: "[비코즈 잇 이즈 더 쎄임 루틴.]", kr: "항상 같은 일상이라서요." },
+                { en: "Because I'm playing the same game.", pron: "[비코즈 아임 플레잉 더 쎄임 게임.]", kr: "항상 하던 게임을 하고 있어서요." },
+                { en: "Because I am reading a book.", pron: "[비코즈 아이 엠 리딩 어 북.]", kr: "책을 읽고 있어서요." }
+            ],
+            "Same as always.": [
+                { en: "Because there is nothing new.", pron: "[비코즈 데어 이즈 나띵 뉴.]", kr: "새로운 일이 없어서요." },
+                { en: "Because I am going to school.", pron: "[비코즈 아이 엠 고잉 투 스쿨.]", kr: "학교에 가는 길이라서요." },
+                { en: "Because I am eating dinner.", pron: "[비코즈 아이 엠 이팅 디너.]", kr: "저녁을 먹고 있어서요." }
+            ],
+            "I'm alright.": [
+                { en: "Because I am feeling fine.", pron: "[비코즈 아이 엠 필링 파인.]", kr: "기분이 괜찮아서요." },
+                { en: "Because I have no problems.", pron: "[비코즈 아이 해브 노 프로블럼스.]", kr: "아무 문제 없어서요." },
+                { en: "Because I am just chilling.", pron: "[비코즈 아이 엠 저스트 칠링.]", kr: "그냥 편하게 쉬고 있어서요." }
+            ],
+            "Nothing special.": [
+                { en: "Because I have no big news.", pron: "[비코즈 아이 해브 노 빅 뉴스.]", kr: "특별한 소식이 없어서요." },
+                { en: "Because I am staying home.", pron: "[비코즈 아이 엠 스테잉 홈.]", kr: "집에 머물고 있어서요." },
+                { en: "Because I'm just doing my thing.", pron: "[비코즈 아임 저스트 두잉 마이 띵.]", kr: "그냥 하던 일 하고 있어서요." }
+            ],
+            "I'm sad.": [
+                { en: "Because I lost my toy.", pron: "[비코즈 아이 로스트 마이 토이.]", kr: "장난감을 잃어버려서요." },
+                { en: "Because it is raining outside.", pron: "[비코즈 잇 이즈 레이닝 아웃사이드.]", kr: "밖에 비가 와서요." },
+                { en: "Because my friend is moving away.", pron: "[비코즈 마이 프렌드 이즈 무빙 어웨이.]", kr: "친구가 이사를 가서요." }
+            ],
+            "I'm not good.": [
+                { en: "Because I caught a cold.", pron: "[비코즈 아이 코트 어 콜드.]", kr: "감기에 걸려서요." },
+                { en: "Because my homework is hard.", pron: "[비코즈 마이 홈워크 이즈 하드.]", kr: "숙제가 어려워서요." },
+                { en: "Because I have a stomachache.", pron: "[비코즈 아이 해브 어 스터먹에이크.]", kr: "배가 아파서요." }
+            ],
+            "Not so good.": [
+                { en: "Because I am feeling tired.", pron: "[비코즈 아이 엠 필링 타이얼드.]", kr: "피곤하게 느껴져서요." },
+                { en: "Because the weather is bad.", pron: "[비코즈 더 웨더 이즈 배드.]", kr: "날씨가 안 좋아서요." },
+                { en: "Because I fought with my brother.", pron: "[비코즈 아이 포트 위드 마이 브라더.]", kr: "동생과 싸워서요." }
+            ],
+            "I feel bad.": [
+                { en: "Because I made a big mistake.", pron: "[비코즈 아이 메이드 어 빅 미스테이크.]", kr: "큰 실수를 해서요." },
+                { en: "Because I got scolded.", pron: "[비코즈 아이 갓 스콜디드.]", kr: "꾸중을 들어서요." },
+                { en: "Because I dropped my ice cream.", pron: "[비코즈 아이 드롭트 마이 아이스크림.]", kr: "아이스크림을 떨어뜨려서요." }
+            ],
+            "I'm tired.": [
+                { en: "Because I studied too much.", pron: "[비코즈 아이 스터디드 투 머치.]", kr: "공부를 너무 많이 해서요." },
+                { en: "Because I ran a lot today.", pron: "[비코즈 아이 랜 어 랏 투데이.]", kr: "오늘 달리기를 많이 해서요." },
+                { en: "Because I slept late last night.", pron: "[비코즈 아이 슬렙트 레이트 라스트 나이트.]", kr: "어젯밤 늦게 자서요." }
+            ],
+            "Terrible.": [
+                { en: "Because I am very sick.", pron: "[비코즈 아이 엠 베리 식.]", kr: "제가 너무 아파서요." },
+                { en: "Because I lost my bag.", pron: "[비코즈 아이 로스트 마이 백.]", kr: "가방을 잃어버려서요." },
+                { en: "Because today is the worst day.", pron: "[비코즈 투데이 이즈 더 워스트 데이.]", kr: "오늘은 최악의 날이라서요." }
+            ],
+            "I'm sick.": [
+                { en: "Because I got a high fever.", pron: "[비코즈 아이 갓 어 하이 피버.]", kr: "열이 높게 나서요." },
+                { en: "Because I have a bad cough.", pron: "[비코즈 아이 해브 어 배드 커프.]", kr: "기침이 심하게 나서요." },
+                { en: "Because I'm going to the doctor.", pron: "[비코즈 아임 고잉 투 더 닥터.]", kr: "병원에 가야 해서요." }
+            ],
+            "I'm feeling down.": [
+                { en: "Because today is a gloomy day.", pron: "[비코즈 투데이 이즈 어 글루미 데이.]", kr: "오늘은 우울한 날이라서요." },
+                { en: "Because I missed my favorite TV show.", pron: "[비코즈 아이 미스드 마이 페이버릿 티비 쇼.]", kr: "제가 좋아하는 TV 프로그램을 놓쳐서요." },
+                { en: "Because I am feeling lonely.", pron: "[비코즈 아이 엠 필링 론리.]", kr: "외로워서요." }
+            ]
+        };
+
+        // 2단계에서 표현 카드를 클릭했을 때 영어 읽어주고 3단계로 넘어가는 이벤트
+        document.addEventListener("DOMContentLoaded", () => {
+            const cards = document.querySelectorAll('.card:not(.reason-card)');
+            cards.forEach(card => {
+                card.addEventListener('click', function() {
+                    const englishHtmlText = this.querySelector('.english').innerText;
+                    // '🔊' 아이콘 텍스트 제거하고 순수 영어만 남기기
+                    const cleanEnglishText = englishHtmlText.replace('🔊', '').trim();
+                    
+                    const pronText = this.querySelector('.pronunciation').innerText;
+                    const meaningText = this.querySelector('.meaning').innerText;
+                    
+                    // 영어를 읽어줍니다.
+                    speakEnglish(cleanEnglishText);
+                    
+                    // 상세 페이지로 이동
+                    showDetail(cleanEnglishText, pronText, meaningText);
+                });
+            });
+        });
+
+        // [화면 전환 함수] 모든 화면 숨기기
+        function hideAllViews() {
+            document.querySelectorAll('.view-section').forEach(view => {
+                view.classList.remove('active');
+            });
+        }
+
+        // [화면 전환 함수] 1단계: 홈으로 가기
+        function goHome() {
+            hideAllViews();
+            document.getElementById('view-home').classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        // [화면 전환 함수] 2단계: 특정 감정 선택 시 (1단계 -> 2단계)
+        function goToEmotion(emotionId) {
+            currentEmotion = emotionId; // 현재 감정 기억하기
+            hideAllViews();
+            
+            // 2단계 뷰 활성화
+            document.getElementById('view-emotion').classList.add('active');
+            
+            // 모든 감정 섹션 숨기고 선택한 감정만 켜기
+            document.querySelectorAll('.emotion-section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById(emotionId).classList.add('active');
+            
+            window.scrollTo(0, 0);
+        }
+
+        // [화면 전환 함수] 3단계: 상세 이유 보여주기 (2단계 -> 3단계)
+        function showDetail(expression, pron, meaning) {
+            hideAllViews();
+            document.getElementById('view-detail').classList.add('active');
+            window.scrollTo(0, 0);
+
+            // 선택한 표현 정보 넣기
+            document.getElementById('detail-expression').innerText = expression;
+            document.getElementById('detail-pronunciation').innerText = pron;
+            document.getElementById('detail-meaning').innerText = meaning;
+
+            // 이유 카드 만들기
+            const container = document.getElementById('reasons-container');
+            container.innerHTML = ''; 
+            const reasons = reasonsData[expression];
+            
+            if (reasons && reasons.length > 0) {
+                reasons.forEach(reason => {
+                    const card = document.createElement('div');
+                    card.className = 'card reason-card';
+                    // 클릭 시 해당 이유의 영어를 읽어주도록 onclick 이벤트 추가
+                    card.onclick = () => speakEnglish(reason.en);
+                    card.innerHTML = `
+                        <div class="english">${reason.en} <span class="speaker-icon">🔊</span></div>
+                        <div class="pronunciation">${reason.pron}</div>
+                        <div class="meaning">${reason.kr}</div>
+                    `;
+                    container.appendChild(card);
+                });
+            }
+        }
+
+        // [화면 전환 함수] 3단계에서 2단계(이전 감정 화면)로 돌아가기
+        function goBackToEmotion() {
+            if(currentEmotion) {
+                goToEmotion(currentEmotion);
+            } else {
+                goHome();
+            }
+        }
+    </script>
+</body>
+</html>
